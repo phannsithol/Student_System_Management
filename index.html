@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>School Management System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --navy:#1c2f4d; --blue:#2196f3; --green:#28a745; --red:#e8543f;
+  --cyan:#17a2b8; --bg:#f0f2f5; --card:#ffffff; --border:#e2e5eb; --text:#2c3646;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI,Arial,sans-serif}
+body{background:var(--bg);color:var(--text)}
+
+/* ---------- LOGIN ---------- */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--navy),#3a5a8c)}
+.loginBox{background:var(--card);padding:36px 40px;border-radius:10px;width:340px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.loginBox h1{font-size:20px;margin-bottom:4px;color:var(--navy)}
+.loginBox p{font-size:13px;color:#888;margin-bottom:20px}
+.loginBox label{font-size:12px;font-weight:600;display:block;margin:10px 0 4px}
+.loginBox input,.loginBox select{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:6px;font-size:14px}
+.loginBox button{width:100%;margin-top:18px;padding:10px;background:var(--blue);color:#fff;border:none;border-radius:6px;font-size:14px;cursor:pointer;font-weight:600}
+.loginBox button:hover{background:#1976d2}
+.demoBox{margin-top:16px;font-size:11px;background:#f6f8fb;padding:10px;border-radius:6px;color:#666;line-height:1.6}
+.errMsg{color:var(--red);font-size:12px;margin-top:8px;display:none}
+
+/* ---------- APP SHELL ---------- */
+#app{display:none}
+.topbar{background:var(--navy);color:#fff;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:fixed;top:0;left:0;right:0;z-index:50}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+.topbar .userinfo{display:flex;align-items:center;gap:12px;font-size:13px}
+.topbar .userinfo span.role{background:rgba(255,255,255,.15);padding:3px 10px;border-radius:12px;font-size:11px}
+.topbar button{background:var(--red);border:none;color:#fff;padding:6px 14px;border-radius:5px;font-size:12px;cursor:pointer}
+.topbar button:hover{opacity:.9}
+
+.layout{display:flex;padding-top:50px;min-height:100vh}
+.sidebar{width:210px;background:#fff;border-right:1px solid var(--border);position:fixed;top:50px;bottom:0;left:0;overflow-y:auto;padding:10px 0}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:11px 18px;color:#4a5568;text-decoration:none;font-size:13.5px;cursor:pointer;border-left:3px solid transparent}
+.sidebar a:hover{background:#f5f7fa}
+.sidebar a.active{background:#eaf2fe;color:var(--blue);border-left-color:var(--blue);font-weight:600}
+.sidebar a .badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px}
+
+.main{margin-left:210px;padding:22px;width:calc(100% - 210px)}
+.pageTitle{font-size:20px;font-weight:600;margin-bottom:16px;color:var(--navy)}
+
+.statCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+.statCard{border-radius:8px;padding:18px;color:#fff}
+.statCard .num{font-size:30px;font-weight:700}
+.statCard .lbl{font-size:12px;opacity:.9;margin-top:2px}
+.c1{background:var(--red)} .c2{background:var(--green)} .c3{background:var(--cyan)} .c4{background:#8e44ad} .c5{background:#e67e22}
+
+.iconGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.iconCard{background:#fff;border:1px solid var(--border);border-radius:8px;padding:20px 8px;text-align:center;cursor:pointer;transition:.15s}
+.iconCard:hover{box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-2px)}
+.iconCard .ic{font-size:26px;margin-bottom:8px}
+.iconCard .lb{font-size:12.5px;color:var(--blue);font-weight:600}
+
+.panel{background:#fff;border:1px solid var(--border);border-radius:8px;padding:18px;margin-bottom:18px}
+.panel h3{font-size:15px;margin-bottom:14px;color:var(--navy)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.row input,.row select{padding:8px 10px;border:1px solid var(--border);border-radius:5px;font-size:13px;flex:1;min-width:130px}
+.btn{padding:8px 16px;border:none;border-radius:5px;font-size:13px;cursor:pointer;color:#fff;background:var(--blue);font-weight:600}
+.btn:hover{opacity:.9}
+.btn.green{background:var(--green)} .btn.red{background:var(--red)} .btn.gray{background:#888}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{background:#f8f9fb;color:#555;font-weight:600;font-size:12px}
+tr:hover{background:#fafbfd}
+.tag{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.tag.present{background:#d4f7dc;color:#1c7d34}
+.tag.absent{background:#fbdada;color:#c0392b}
+.tag.late{background:#fdf1cc;color:#a3730b}
+.actionBtn{background:none;border:none;cursor:pointer;color:var(--blue);font-size:12px;margin-right:6px}
+.actionBtn.del{color:var(--red)}
+.hidden{display:none !important}
+.small{font-size:11px;color:#888}
+.modalBg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#fff;padding:22px;border-radius:8px;width:360px;max-height:80vh;overflow-y:auto}
+.modal h3{margin-bottom:14px;font-size:15px}
+.modal label{font-size:12px;font-weight:600;display:block;margin:8px 0 3px}
+.modal input,.modal select{width:100%;padding:8px;border:1px solid var(--border);border-radius:5px;font-size:13px}
+.modal .btnrow{display:flex;gap:8px;margin-top:16px}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen">
+  <div class="loginBox">
+    <h1>🏫 Schools Management System</h1>
+    <p>Sign in to continue</p>
+    <label>Role</label>
+    <select id="loginRole">
+      <option value="admin">Administrator</option>
+      <option value="staff">Register / Staff</option>
+      <option value="teacher">Teacher / Lecturer</option>
+      <option value="student">Student</option>
+      <option value="parent">Parent</option>
+    </select>
+    <label>Username</label>
+    <input id="loginUser" placeholder="e.g. admin">
+    <label>Password</label>
+    <input id="loginPass" type="password" placeholder="password">
+    <button onclick="doLogin()">Login</button>
+    <div class="errMsg" id="loginErr">Invalid username or password.</div>
+    <div class="demoBox">
+      <b>Demo accounts</b> (user / pass):<br>
+      Admin: admin / admin123<br>
+      Staff: staff / staff123<br>
+      Teacher: teacher / teach123<br>
+      Student: student / stud123<br>
+      Parent: parent / parent123
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <div class="topbar">
+    <div class="brand">🏫 Schools Management System</div>
+    <div class="userinfo">
+      <span id="curName">Name</span>
+      <span class="role" id="curRole">Role</span>
+      <button onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main" id="main"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DATA LAYER (localStorage as DB)
+========================================================= */
+const DB_KEY='sms_db_v1';
+
+function seedDB(){
+  return {
+    users:[
+      {id:1,username:'admin',password:'admin123',role:'admin',name:'System Admin'},
+      {id:2,username:'staff',password:'staff123',role:'staff',name:'Sophea Register'},
+      {id:3,username:'teacher',password:'teach123',role:'teacher',name:'Mr. Dara',teacherId:1},
+      {id:4,username:'student',password:'stud123',role:'student',name:'Khin Phunnadet',studentId:1},
+      {id:5,username:'parent',password:'parent123',role:'parent',name:'Mrs. Sok',studentId:1},
+    ],
+    students:[
+      {id:1,name:'Khin Phunnadet',classId:1,sectionId:1,dob:'2008-03-12',gender:'M',parent:'Mrs. Sok',phone:'012345678'},
+      {id:2,name:'Sokha Chan',classId:1,sectionId:1,dob:'2008-05-02',gender:'F',parent:'Mr. Chan',phone:'012333444'},
+      {id:3,name:'Ravy Long',classId:2,sectionId:2,dob:'2007-11-20',gender:'M',parent:'Mrs. Long',phone:'012999888'},
+    ],
+    teachers:[
+      {id:1,name:'Mr. Dara',subject:'Mathematics',phone:'011222333',email:'dara@school.edu'},
+      {id:2,name:'Ms. Lina',subject:'English',phone:'011444555',email:'lina@school.edu'},
+    ],
+    parents:[
+      {id:1,name:'Mrs. Sok',studentId:1,phone:'012345678'},
+    ],
+    subjects:[
+      {id:1,name:'Mathematics',code:'MATH101',teacherId:1},
+      {id:2,name:'English',code:'ENG101',teacherId:2},
+      {id:3,name:'Science',code:'SCI101',teacherId:1},
+    ],
+    classes:[{id:1,name:'Grade 10'},{id:2,name:'Grade 11'}],
+    sections:[{id:1,name:'Section A',classId:1},{id:2,name:'Section B',classId:2}],
+    attendance:[
+      {id:1,studentId:1,date:'2026-08-04',status:'present'},
+      {id:2,studentId:2,date:'2026-08-04',status:'absent'},
+      {id:3,studentId:1,date:'2026-08-03',status:'late'},
+    ],
+    marks:[
+      {id:1,studentId:1,subjectId:1,exam:'Midterm',score:85},
+      {id:2,studentId:1,subjectId:2,exam:'Midterm',score:78},
+      {id:3,studentId:2,subjectId:1,exam:'Midterm',score:92},
+    ],
+    schedule:[
+      {id:1,classId:1,subjectId:1,teacherId:1,day:'Monday',time:'08:00-09:00'},
+      {id:2,classId:1,subjectId:2,teacherId:2,day:'Monday',time:'09:00-10:00'},
+      {id:3,classId:2,subjectId:3,teacherId:1,day:'Tuesday',time:'08:00-09:00'},
+    ],
+    payments:[
+      {id:1,studentId:1,amount:150,status:'pending',due:'2026-08-15'},
+      {id:2,studentId:2,amount:150,status:'paid',due:'2026-08-15'},
+    ],
+    _nextId:{students:4,teachers:3,subjects:4,attendance:4,marks:4,schedule:4}
+  };
+}
+
+function loadDB(){
+  let raw=localStorage.getItem(DB_KEY);
+  if(!raw){ let db=seedDB(); localStorage.setItem(DB_KEY,JSON.stringify(db)); return db; }
+  return JSON.parse(raw);
+}
+function saveDB(db){ localStorage.setItem(DB_KEY,JSON.stringify(db)); }
+let DB=loadDB();
+
+function nextId(table){ DB._nextId[table]=(DB._nextId[table]||1); const id=DB._nextId[table]++; saveDB(DB); return id; }
+
+/* =========================================================
+   AUTH
+========================================================= */
+let CURRENT=null;
+
+function doLogin(){
+  const role=document.getElementById('loginRole').value;
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  const user=DB.users.find(x=>x.username===u && x.password===p && x.role===role);
+  if(!user){ document.getElementById('loginErr').style.display='block'; return; }
+  document.getElementById('loginErr').style.display='none';
+  CURRENT=user;
+  sessionStorage.setItem('sms_current',JSON.stringify(user));
+  showApp();
+}
+function doLogout(){
+  CURRENT=null;
+  sessionStorage.removeItem('sms_current');
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+(function tryRestore(){
+  const raw=sessionStorage.getItem('sms_current');
+  if(raw){ CURRENT=JSON.parse(raw); }
+})();
+
+/* =========================================================
+   MENUS PER ROLE
+========================================================= */
+const MENUS={
+  admin:[
+    {key:'home',label:'Home',icon:'🏠'},
+    {key:'students',label:'Students',icon:'🎓'},
+    {key:'teachers',label:'Teachers',icon:'🧑‍🏫'},
+    {key:'parents',label:'Parents',icon:'👪'},
+    {key:'subjects',label:'Subjects',icon:'📚'},
+    {key:'sections',label:'Sections',icon:'🗂️'},
+    {key:'attendance',label:'Attendance',icon:'✅'},
+    {key:'marks',label:'Exam Marks',icon:'⭐'},
+    {key:'schedule',label:'Schedule',icon:'🗓️'},
+    {key:'payments',label:'Payments',icon:'💳'},
+    {key:'reports',label:'Reports',icon:'📊'},
+  ],
+  staff:[
+    {key:'home',label:'Home',icon:'🏠'},
+    {key:'students',label:'Students',icon:'🎓'},
+    {key:'parents',label:'Parents',icon:'👪'},
+    {key:'attendance',label:'Attendance',icon:'✅'},
+    {key:'payments',label:'Payments',icon:'💳'},
+    {key:'reports',label:'Reports',icon:'📊'},
+  ],
+  teacher:[
+    {key:'home',label:'Home',icon:'🏠'},
+    {key:'mystudents',label:'My Students',icon:'🎓'},
+    {key:'attendance',label:'Take Attendance',icon:'✅'},
+    {key:'marks',label:'Enter Marks',icon:'⭐'},
+    {key:'schedule',label:'My Schedule',icon:'🗓️'},
+  ],
+  student:[
+    {key:'home',label:'Home',icon:'🏠'},
+    {key:'myattendance',label:'My Attendance',icon:'✅'},
+    {key:'myscores',label:'My Scores',icon:'⭐'},
+    {key:'schedule',label:'My Schedule',icon:'🗓️'},
+    {key:'reportcard',label:'Report Card',icon:'📄'},
+  ],
+  parent:[
+    {key:'home',label:'Home',icon:'🏠'},
+    {key:'childattendance',label:"Child's Attendance",icon:'✅'},
+    {key:'childscores',label:"Child's Scores",icon:'⭐'},
+    {key:'payments',label:'Payments',icon:'💳'},
+    {key:'reportcard',label:'Report Card',icon:'📄'},
+  ]
+};
+let CURRENT_PAGE='home';
+
+/* =========================================================
+   APP SHELL
+========================================================= */
+function showApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('curName').textContent=CURRENT.name;
+  document.getElementById('curRole').textContent=CURRENT.role.toUpperCase();
+  CURRENT_PAGE='home';
+  renderSidebar();
+  renderPage();
+}
+if(CURRENT){ showApp(); }
+
+function renderSidebar(){
+  const menu=MENUS[CURRENT.role];
+  const sb=document.getElementById('sidebar');
+  sb.innerHTML=menu.map(m=>{
+    let badge='';
+    if(m.key==='payments'){
+      const pend=DB.payments.filter(p=>p.status==='pending').length;
+      if(pend>0) badge=`<span class="badge">${pend}</span>`;
+    }
+    return `<a data-key="${m.key}" class="${m.key===CURRENT_PAGE?'active':''}" onclick="navTo('${m.key}')">${m.icon} ${m.label} ${badge}</a>`;
+  }).join('');
+}
+function navTo(key){ CURRENT_PAGE=key; renderSidebar(); renderPage(); }
+
+function renderPage(){
+  const main=document.getElementById('main');
+  switch(CURRENT_PAGE){
+    case 'home': main.innerHTML=pageHome(); break;
+    case 'students': main.innerHTML=pageStudents(); break;
+    case 'teachers': main.innerHTML=pageTeachers(); break;
+    case 'parents': main.innerHTML=pageParents(); break;
+    case 'subjects': main.innerHTML=pageSubjects(); break;
+    case 'sections': main.innerHTML=pageSections(); break;
+    case 'attendance': main.innerHTML=pageAttendance(); break;
+    case 'marks': main.innerHTML=pageMarks(); break;
+    case 'schedule': main.innerHTML=pageSchedule(); break;
+    case 'payments': main.innerHTML=pagePayments(); break;
+    case 'reports': main.innerHTML=pageReports(); break;
+    case 'mystudents': main.innerHTML=pageMyStudents(); break;
+    case 'myattendance': main.innerHTML=pageMyAttendance(); break;
+    case 'myscores': main.innerHTML=pageMyScores(); break;
+    case 'childattendance': main.innerHTML=pageChildAttendance(); break;
+    case 'childscores': main.innerHTML=pageChildScores(); break;
+    case 'reportcard': main.innerHTML=pageReportCard(); break;
+    default: main.innerHTML='<div class="panel">Page not found</div>';
+  }
+}
+
+/* helpers */
+const clsName=id=>{const c=DB.classes.find(x=>x.id===id);return c?c.name:'-';};
+const secName=id=>{const s=DB.sections.find(x=>x.id===id);return s?s.name:'-';};
+const subName=id=>{const s=DB.subjects.find(x=>x.id===id);return s?s.name:'-';};
+const teachName=id=>{const t=DB.teachers.find(x=>x.id===id);return t?t.name:'-';};
+const studName=id=>{const s=DB.students.find(x=>x.id===id);return s?s.name:'-';};
+const myStudentId=()=>CURRENT.studentId;
+
+/* =========================================================
+   HOME
+========================================================= */
+function pageHome(){
+  if(CURRENT.role==='admin'||CURRENT.role==='staff'){
+    return `
+    <div class="pageTitle">Home</div>
+    <div class="statCards">
+      <div class="statCard c1"><div class="num">${DB.students.length}</div><div class="lbl">🎓 Total Students</div></div>
+      <div class="statCard c2"><div class="num">${DB.teachers.length}</div><div class="lbl">🧑‍🏫 Total Teachers</div></div>
+      <div class="statCard c3"><div class="num">${DB.parents.length}</div><div class="lbl">👪 Total Parents</div></div>
+    </div>
+    <div class="panel">
+      <h3>Quick Icons</h3>
+      <div class="iconGrid">
+        ${iconTile('🎓','Students','students')}
+        ${iconTile('🧑‍🏫','Teachers','teachers')}
+        ${iconTile('👪','Parents','parents')}
+        ${iconTile('📚','Subjects','subjects')}
+        ${iconTile('✅','Attendance','attendance')}
+        ${iconTile('⭐','Exam Marks','marks')}
+        ${iconTile('🗓️','Schedule','schedule')}
+        ${iconTile('💳','Payments','payments')}
+        ${iconTile('📊','Reports','reports')}
+      </div>
+    </div>`;
+  }
+  if(CURRENT.role==='teacher'){
+    return `<div class="pageTitle">Welcome, ${CURRENT.name}</div>
+    <div class="statCards">
+      <div class="statCard c1"><div class="num">${DB.students.length}</div><div class="lbl">🎓 Students</div></div>
+      <div class="statCard c3"><div class="num">${DB.schedule.filter(s=>s.teacherId===CURRENT.teacherId).length}</div><div class="lbl">🗓️ Classes Scheduled</div></div>
+    </div>
+    <div class="panel"><h3>Quick actions</h3><div class="iconGrid">
+      ${iconTile('🎓','My Students','mystudents')}
+      ${iconTile('✅','Take Attendance','attendance')}
+      ${iconTile('⭐','Enter Marks','marks')}
+      ${iconTile('🗓️','My Schedule','schedule')}
+    </div></div>`;
+  }
+  if(CURRENT.role==='student'){
+    const avg=avgScore(myStudentId());
+    return `<div class="pageTitle">Welcome, ${CURRENT.name}</div>
+    <div class="statCards">
+      <div class="statCard c3"><div class="num">${avg}%</div><div class="lbl">⭐ Average Score</div></div>
+      <div class="statCard c2"><div class="num">${attendanceRate(myStudentId())}%</div><div class="lbl">✅ Attendance Rate</div></div>
+    </div>
+    <div class="panel"><h3>Quick actions</h3><div class="iconGrid">
+      ${iconTile('✅','My Attendance','myattendance')}
+      ${iconTile('⭐','My Scores','myscores')}
+      ${iconTile('🗓️','My Schedule','schedule')}
+      ${iconTile('📄','Report Card','reportcard')}
+    </div></div>`;
+  }
+  if(CURRENT.role==='parent'){
+    const sid=CURRENT.studentId;
+    return `<div class="pageTitle">Welcome, ${CURRENT.name}</div>
+    <div class="panel"><h3>Child: ${studName(sid)}</h3>
+    <div class="statCards">
+      <div class="statCard c3"><div class="num">${avgScore(sid)}%</div><div class="lbl">⭐ Average Score</div></div>
+      <div class="statCard c2"><div class="num">${attendanceRate(sid)}%</div><div class="lbl">✅ Attendance Rate</div></div>
+    </div></div>
+    <div class="panel"><h3>Quick actions</h3><div class="iconGrid">
+      ${iconTile('✅',"Child's Attendance",'childattendance')}
+      ${iconTile('⭐',"Child's Scores",'childscores')}
+      ${iconTile('💳','Payments','payments')}
+      ${iconTile('📄','Report Card','reportcard')}
+    </div></div>`;
+  }
+}
+function iconTile(icon,label,key){return `<div class="iconCard" onclick="navTo('${key}')"><div class="ic">${icon}</div><div class="lb">${label}</div></div>`;}
+function avgScore(sid){const m=DB.marks.filter(x=>x.studentId===sid);if(!m.length)return 0;return Math.round(m.reduce((a,b)=>a+b.score,0)/m.length);}
+function attendanceRate(sid){const a=DB.attendance.filter(x=>x.studentId===sid);if(!a.length)return 100;const p=a.filter(x=>x.status==='present').length;return Math.round(p/a.length*100);}
+
+/* =========================================================
+   STUDENTS (admin/staff)
+========================================================= */
+function pageStudents(){
+  return `<div class="pageTitle">Students</div>
+  <div class="panel">
+    <div class="row">
+      <input id="stuSearch" placeholder="Search by name..." oninput="renderStudentTable()">
+      <button class="btn green" onclick="openStudentModal()">+ Add Student</button>
+    </div>
+    <table id="stuTable"></table>
+  </div>`;
+}
+function renderStudentTable(){
+  const q=(document.getElementById('stuSearch')?.value||'').toLowerCase();
+  const rows=DB.students.filter(s=>s.name.toLowerCase().includes(q)).map(s=>`
+    <tr><td>${s.id}</td><td>${s.name}</td><td>${clsName(s.classId)}</td><td>${secName(s.sectionId)}</td>
+    <td>${s.gender}</td><td>${s.parent}</td><td>${s.phone}</td>
+    <td><button class="actionBtn" onclick="openStudentModal(${s.id})">Edit</button><button class="actionBtn del" onclick="delItem('students',${s.id})">Delete</button></td></tr>`).join('');
+  document.getElementById('stuTable').innerHTML=`<tr><th>ID</th><th>Name</th><th>Class</th><th>Section</th><th>Gender</th><th>Parent</th><th>Phone</th><th>Action</th></tr>${rows||'<tr><td colspan=8 class="small">No students found</td></tr>'}`;
+}
+function openStudentModal(id){
+  const s=id?DB.students.find(x=>x.id===id):{name:'',classId:1,sectionId:1,dob:'',gender:'M',parent:'',phone:''};
+  showModal(`${id?'Edit':'Add'} Student`,`
+    <label>Name</label><input id="m_name" value="${s.name}">
+    <label>Class</label><select id="m_class">${DB.classes.map(c=>`<option value="${c.id}" ${c.id===s.classId?'selected':''}>${c.name}</option>`).join('')}</select>
+    <label>Section</label><select id="m_section">${DB.sections.map(c=>`<option value="${c.id}" ${c.id===s.sectionId?'selected':''}>${c.name}</option>`).join('')}</select>
+    <label>DOB</label><input type="date" id="m_dob" value="${s.dob}">
+    <label>Gender</label><select id="m_gender"><option ${s.gender==='M'?'selected':''}>M</option><option ${s.gender==='F'?'selected':''}>F</option></select>
+    <label>Parent name</label><input id="m_parent" value="${s.parent}">
+    <label>Phone</label><input id="m_phone" value="${s.phone}">
+  `, ()=>{
+    const data={name:val('m_name'),classId:+val('m_class'),sectionId:+val('m_section'),dob:val('m_dob'),gender:val('m_gender'),parent:val('m_parent'),phone:val('m_phone')};
+    if(id){ Object.assign(DB.students.find(x=>x.id===id),data); }
+    else{ data.id=nextId('students'); DB.students.push(data); }
+    saveDB(DB); closeModal(); renderPage();
+  });
+}
+
+/* =========================================================
+   TEACHERS
+========================================================= */
+function pageTeachers(){
+  return `<div class="pageTitle">Teachers</div>
+  <div class="panel">
+    <div class="row"><button class="btn green" onclick="openTeacherModal()">+ Add Teacher</button></div>
+    <table>
+      <tr><th>ID</th><th>Name</th><th>Subject</th><th>Phone</th><th>Email</th><th>Action</th></tr>
+      ${DB.teachers.map(t=>`<tr><td>${t.id}</td><td>${t.name}</td><td>${t.subject}</td><td>${t.phone}</td><td>${t.email}</td>
+      <td><button class="actionBtn" onclick="openTeacherModal(${t.id})">Edit</button><button class="actionBtn del" onclick="delItem('teachers',${t.id})">Delete</button></td></tr>`).join('')}
+    </table>
+  </div>`;
+}
+function openTeacherModal(id){
+  const t=id?DB.teachers.find(x=>x.id===id):{name:'',subject:'',phone:'',email:''};
+  showModal(`${id?'Edit':'Add'} Teacher`,`
+    <label>Name</label><input id="m_name" value="${t.name}">
+    <label>Subject</label><input id="m_subject" value="${t.subject}">
+    <label>Phone</label><input id="m_phone" value="${t.phone}">
+    <label>Email</label><input id="m_email" value="${t.email}">
+  `, ()=>{
+    const data={name:val('m_name'),subject:val('m_subject'),phone:val('m_phone'),email:val('m_email')};
+    if(id){ Object.assign(DB.teachers.find(x=>x.id===id),data); }
+    else{ data.id=nextId('teachers'); DB.teachers.push(data); }
+    saveDB(DB); closeModal(); renderPage();
+  });
+}
+
+/* =========================================================
+   PARENTS
+========================================================= */
+function pageParents(){
+  return `<div class="pageTitle">Parents</div>
+  <div class="panel">
+    <table>
+      <tr><th>ID</th><th>Name</th><th>Child</th><th>Phone</th></tr>
+      ${DB.parents.map(p=>`<tr><td>${p.id}</td><td>${p.name}</td><td>${studName(p.studentId)}</td><td>${p.phone}</td></tr>`).join('')}
+    </table>
+  </div>`;
+}
+
+/* =========================================================
+   SUBJECTS
+========================================================= */
+function pageSubjects(){
+  return `<div class="pageTitle">Subjects</div>
+  <div class="panel">
+    <div class="row"><button class="btn green" onclick="openSubjectModal()">+ Add Subject</button></div>
+    <table>
+      <tr><th>ID</th><th>Name</th><th>Code</th><th>Teacher</th><th>Action</th></tr>
+      ${DB.subjects.map(s=>`<tr><td>${s.id}</td><td>${s.name}</td><td>${s.code}</td><td>${teachName(s.teacherId)}</td>
+      <td><button class="actionBtn" onclick="openSubjectModal(${s.id})">Edit</button><button class="actionBtn del" onclick="delItem('subjects',${s.id})">Delete</button></td></tr>`).join('')}
+    </table>
+  </div>`;
+}
+function openSubjectModal(id){
+  const s=id?DB.subjects.find(x=>x.id===id):{name:'',code:'',teacherId:DB.teachers[0]?.id};
+  showModal(`${id?'Edit':'Add'} Subject`,`
+    <label>Name</label><input id="m_name" value="${s.name}">
+    <label>Code</label><input id="m_code" value="${s.code}">
+    <label>Teacher</label><select id="m_teacher">${DB.teachers.map(t=>`<option value="${t.id}" ${t.id===s.teacherId?'selected':''}>${t.name}</option>`).join('')}</select>
+  `, ()=>{
+    const data={name:val('m_name'),code:val('m_code'),teacherId:+val('m_teacher')};
+    if(id){ Object.assign(DB.subjects.find(x=>x.id===id),data); }
+    else{ data.id=nextId('subjects'); DB.subjects.push(data); }
+    saveDB(DB); closeModal(); renderPage();
+  });
+}
+
+/* =========================================================
+   SECTIONS
+========================================================= */
+function pageSections(){
+  return `<div class="pageTitle">Classes & Sections</div>
+  <div class="panel"><h3>Classes</h3>
+  <table><tr><th>ID</th><th>Name</th></tr>${DB.classes.map(c=>`<tr><td>${c.id}</td><td>${c.name}</td></tr>`).join('')}</table>
+  </div>
+  <div class="panel"><h3>Sections</h3>
+  <table><tr><th>ID</th><th>Name</th><th>Class</th></tr>${DB.sections.map(s=>`<tr><td>${s.id}</td><td>${s.name}</td><td>${clsName(s.classId)}</td></tr>`).join('')}</table>
+  </div>`;
+}
+
+/* =========================================================
+   ATTENDANCE
+========================================================= */
+function pageAttendance(){
+  const canEdit=(CURRENT.role==='admin'||CURRENT.role==='staff'||CURRENT.role==='teacher');
+  return `<div class="pageTitle">Attendance</div>
+  <div class="panel">
+    ${canEdit?`<div class="row">
+      <select id="att_student">${DB.students.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
+      <input type="date" id="att_date" value="${new Date().toISOString().slice(0,10)}">
+      <select id="att_status"><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option></select>
+      <button class="btn green" onclick="markAttendance()">Save</button>
+    </div>`:''}
+    <table>
+      <tr><th>Student</th><th>Date</th><th>Status</th>${canEdit?'<th>Action</th>':''}</tr>
+      ${DB.attendance.slice().reverse().map(a=>`<tr><td>${studName(a.studentId)}</td><td>${a.date}</td><td><span class="tag ${a.status}">${a.status}</span></td>
+      ${canEdit?`<td><button class="actionBtn del" onclick="delItem('attendance',${a.id})">Delete</button></td>`:''}</tr>`).join('')}
+    </table>
+  </div>`;
+}
+function markAttendance(){
+  const studentId=+val('att_student'), date=val('att_date'), status=val('att_status');
+  const id=nextId('attendance');
+  DB.attendance.push({id,studentId,date,status});
+  saveDB(DB); renderPage();
+}
+
+/* =========================================================
+   MARKS
+========================================================= */
+function pageMarks(){
+  const canEdit=(CURRENT.role==='admin'||CURRENT.role==='teacher');
+  return `<div class="pageTitle">Exam Marks</div>
+  <div class="panel">
+    ${canEdit?`<div class="row">
+      <select id="mk_student">${DB.students.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
+      <select id="mk_subject">${DB.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
+      <input id="mk_exam" placeholder="Exam name (e.g. Midterm)">
+      <input id="mk_score" type="number" min="0" max="100" placeholder="Score">
+      <button class="btn green" onclick="addMark()">Save</button>
+    </div>`:''}
+    <table>
+      <tr><th>Student</th><th>Subject</th><th>Exam</th><th>Score</th>${canEdit?'<th>Action</th>':''}</tr>
+      ${DB.marks.slice().reverse().map(m=>`<tr><td>${studName(m.studentId)}</td><td>${subName(m.subjectId)}</td><td>${m.exam}</td><td>${m.score}</td>
+      ${canEdit?`<td><button class="actionBtn del" onclick="delItem('marks',${m.id})">Delete</button></td>`:''}</tr>`).join('')}
+    </table>
+  </div>`;
+}
+function addMark(){
+  const studentId=+val('mk_student'), subjectId=+val('mk_subject'), exam=val('mk_exam')||'Exam', score=+val('mk_score')||0;
+  const id=nextId('marks');
+  DB.marks.push({id,studentId,subjectId,exam,score});
+  saveDB(DB); renderPage();
+}
+
+/* =========================================================
+   SCHEDULE
+========================================================= */
+function pageSchedule(){
+  let list=DB.schedule;
+  if(CURRENT.role==='teacher') list=list.filter(s=>s.teacherId===CURRENT.teacherId);
+  if(CURRENT.role==='student'){ const st=DB.students.find(x=>x.id===myStudentId()); list=list.filter(s=>s.classId===st.classId); }
+  const canEdit=(CURRENT.role==='admin');
+  return `<div class="pageTitle">Schedule</div>
+  <div class="panel">
+    ${canEdit?`<div class="row">
+      <select id="sc_class">${DB.classes.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select>
+      <select id="sc_subject">${DB.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select>
+      <select id="sc_teacher">${DB.teachers.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select>
+      <select id="sc_day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
+      <input id="sc_time" placeholder="08:00-09:00">
+      <button class="btn green" onclick="addSchedule()">Add</button>
+    </div>`:''}
+    <table>
+      <tr><th>Class</th><th>Subject</th><th>Teacher</th><th>Day</th><th>Time</th>${canEdit?'<th>Action</th>':''}</tr>
+      ${list.map(s=>`<tr><td>${clsName(s.classId)}</td><td>${subName(s.subjectId)}</td><td>${teachName(s.teacherId)}</td><td>${s.day}</td><td>${s.time}</td>
+      ${canEdit?`<td><button class="actionBtn del" onclick="delItem('schedule',${s.id})">Delete</button></td>`:''}</tr>`).join('')}
+    </table>
+  </div>`;
+}
+function addSchedule(){
+  const classId=+val('sc_class'), subjectId=+val('sc_subject'), teacherId=+val('sc_teacher'), day=val('sc_day'), time=val('sc_time');
+  const id=nextId('schedule');
+  DB.schedule.push({id,classId,subjectId,teacherId,day,time});
+  saveDB(DB); renderPage();
+}
+
+/* =========================================================
+   PAYMENTS
+========================================================= */
+function pagePayments(){
+  let list=DB.payments;
+  if(CURRENT.role==='parent') list=list.filter(p=>p.studentId===CURRENT.studentId);
+  const canEdit=(CURRENT.role==='admin'||CURRENT.role==='staff');
+  return `<div class="pageTitle">Payments</div>
+  <div class="panel">
+    <table>
+      <tr><th>Student</th><th>Amount</th><th>Due date</th><th>Status</th>${canEdit?'<th>Action</th>':''}</tr>
+      ${list.map(p=>`<tr><td>${studName(p.studentId)}</td><td>$${p.amount}</td><td>${p.due}</td><td><span class="tag ${p.status==='paid'?'present':'absent'}">${p.status}</span></td>
+      ${canEdit?`<td>${p.status==='pending'?`<button class="actionBtn" onclick="markPaid(${p.id})">Mark Paid</button>`:''}</td>`:''}</tr>`).join('')}
+    </table>
+  </div>`;
+}
+function markPaid(id){ DB.payments.find(p=>p.id===id).status='paid'; saveDB(DB); renderPage(); }
+
+/* =========================================================
+   REPORTS (admin/staff)
+========================================================= */
+function pageReports(){
+  return `<div class="pageTitle">Reports</div>
+  <div class="panel"><h3>Class Averages</h3>
+    <table><tr><th>Class</th><th>Students</th><th>Avg Score</th><th>Avg Attendance</th></tr>
+    ${DB.classes.map(c=>{
+      const studs=DB.students.filter(s=>s.classId===c.id);
+      const avgS=studs.length?Math.round(studs.reduce((a,s)=>a+avgScore(s.id),0)/studs.length):0;
+      const avgA=studs.length?Math.round(studs.reduce((a,s)=>a+attendanceRate(s.id),0)/studs.length):0;
+      return `<tr><td>${c.name}</td><td>${studs.length}</td><td>${avgS}%</td><td>${avgA}%</td></tr>`;
+    }).join('')}
+    </table>
+  </div>
+  <div class="panel"><h3>Payments Summary</h3>
+    <p>Total pending: <b>${DB.payments.filter(p=>p.status==='pending').length}</b> &nbsp; Total paid: <b>${DB.payments.filter(p=>p.status==='paid').length}</b></p>
+  </div>`;
+}
+
+/* =========================================================
+   TEACHER: My students
+========================================================= */
+function pageMyStudents(){
+  return `<div class="pageTitle">My Students</div>
+  <div class="panel">
+    <table><tr><th>Name</th><th>Class</th><th>Section</th><th>Parent</th><th>Phone</th></tr>
+    ${DB.students.map(s=>`<tr><td>${s.name}</td><td>${clsName(s.classId)}</td><td>${secName(s.sectionId)}</td><td>${s.parent}</td><td>${s.phone}</td></tr>`).join('')}
+    </table>
+  </div>`;
+}
+
+/* =========================================================
+   STUDENT views
+========================================================= */
+function pageMyAttendance(){
+  const list=DB.attendance.filter(a=>a.studentId===myStudentId());
+  return `<div class="pageTitle">My Attendance</div>
+  <div class="panel"><table><tr><th>Date</th><th>Status</th></tr>
+  ${list.map(a=>`<tr><td>${a.date}</td><td><span class="tag ${a.status}">${a.status}</span></td></tr>`).join('')||'<tr><td colspan=2 class="small">No records</td></tr>'}
+  </table></div>`;
+}
+function pageMyScores(){
+  const list=DB.marks.filter(m=>m.studentId===myStudentId());
+  return `<div class="pageTitle">My Scores</div>
+  <div class="panel"><table><tr><th>Subject</th><th>Exam</th><th>Score</th></tr>
+  ${list.map(m=>`<tr><td>${subName(m.subjectId)}</td><td>${m.exam}</td><td>${m.score}</td></tr>`).join('')||'<tr><td colspan=3 class="small">No records</td></tr>'}
+  </table></div>`;
+}
+
+/* =========================================================
+   PARENT views
+========================================================= */
+function pageChildAttendance(){
+  const sid=CURRENT.studentId;
+  const list=DB.attendance.filter(a=>a.studentId===sid);
+  return `<div class="pageTitle">${studName(sid)}'s Attendance</div>
+  <div class="panel"><table><tr><th>Date</th><th>Status</th></tr>
+  ${list.map(a=>`<tr><td>${a.date}</td><td><span class="tag ${a.status}">${a.status}</span></td></tr>`).join('')||'<tr><td colspan=2 class="small">No records</td></tr>'}
+  </table></div>`;
+}
+function pageChildScores(){
+  const sid=CURRENT.studentId;
+  const list=DB.marks.filter(m=>m.studentId===sid);
+  return `<div class="pageTitle">${studName(sid)}'s Scores</div>
+  <div class="panel"><table><tr><th>Subject</th><th>Exam</th><th>Score</th></tr>
+  ${list.map(m=>`<tr><td>${subName(m.subjectId)}</td><td>${m.exam}</td><td>${m.score}</td></tr>`).join('')||'<tr><td colspan=3 class="small">No records</td></tr>'}
+  </table></div>`;
+}
+
+/* =========================================================
+   REPORT CARD (student & parent)
+========================================================= */
+function pageReportCard(){
+  const sid=CURRENT.role==='parent'?CURRENT.studentId:myStudentId();
+  const s=DB.students.find(x=>x.id===sid);
+  const marks=DB.marks.filter(m=>m.studentId===sid);
+  return `<div class="pageTitle">Report Card</div>
+  <div class="panel">
+    <p><b>Name:</b> ${s.name} &nbsp; <b>Class:</b> ${clsName(s.classId)} &nbsp; <b>Section:</b> ${secName(s.sectionId)}</p>
+    <p><b>Attendance rate:</b> ${attendanceRate(sid)}% &nbsp; <b>Average score:</b> ${avgScore(sid)}%</p>
+    <table style="margin-top:12px"><tr><th>Subject</th><th>Exam</th><th>Score</th><th>Grade</th></tr>
+    ${marks.map(m=>`<tr><td>${subName(m.subjectId)}</td><td>${m.exam}</td><td>${m.score}</td><td>${grade(m.score)}</td></tr>`).join('')||'<tr><td colspan=4 class="small">No records</td></tr>'}
+    </table>
+    <button class="btn" style="margin-top:14px" onclick="window.print()">🖨️ Print Report Card</button>
+  </div>`;
+}
+function grade(score){ if(score>=90)return 'A'; if(score>=80)return 'B'; if(score>=70)return 'C'; if(score>=60)return 'D'; return 'F'; }
+
+/* =========================================================
+   GENERIC MODAL + delete + init
+========================================================= */
+function showModal(title, bodyHtml, onSave){
+  const bg=document.createElement('div'); bg.className='modalBg'; bg.id='modalBg';
+  bg.innerHTML=`<div class="modal"><h3>${title}</h3>${bodyHtml}
+    <div class="btnrow"><button class="btn green" id="modalSave">Save</button><button class="btn gray" onclick="closeModal()">Cancel</button></div>
+  </div>`;
+  document.body.appendChild(bg);
+  document.getElementById('modalSave').onclick=onSave;
+}
+function closeModal(){ const m=document.getElementById('modalBg'); if(m) m.remove(); }
+function val(id){ return document.getElementById(id).value; }
+function delItem(table,id){
+  if(!confirm('Delete this item?')) return;
+  DB[table]=DB[table].filter(x=>x.id!==id);
+  saveDB(DB); renderPage();
+}
+
+/* run search table render after page draw if students page */
+const origNavTo=navTo;
+navTo=function(key){ origNavTo(key); if(key==='students') setTimeout(renderStudentTable,0); };
+const origRenderPage=renderPage;
+renderPage=function(){ origRenderPage(); if(CURRENT_PAGE==='students') renderStudentTable(); };
+</script>
+</body>
+</html>
